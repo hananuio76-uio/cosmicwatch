@@ -1,0 +1,254 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
+  --font-mono: var(--font-jetbrains);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-cyan-glow: var(--cyan-glow);
+  --color-violet-glow: var(--violet-glow);
+  --color-emerald-glow: var(--emerald-glow);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* Deep-space palette */
+  --background: #04060d;
+  --foreground: #dbe4f0;
+  --card: #0a1020;
+  --card-foreground: #dbe4f0;
+  --popover: #0c1326;
+  --popover-foreground: #dbe4f0;
+  --primary: #22d3ee;
+  --primary-foreground: #04121a;
+  --secondary: #101a30;
+  --secondary-foreground: #c3cfe2;
+  --muted: #0d1526;
+  --muted-foreground: #7688a3;
+  --accent: #a78bfa;
+  --accent-foreground: #0c0a1a;
+  --destructive: #f87171;
+  --border: rgba(90, 116, 158, 0.22);
+  --input: rgba(90, 116, 158, 0.25);
+  --ring: rgba(34, 211, 238, 0.55);
+  --sidebar: #060a16;
+  --sidebar-foreground: #aab8cf;
+  --sidebar-primary: #22d3ee;
+  --sidebar-primary-foreground: #04121a;
+  --sidebar-accent: #101a30;
+  --sidebar-accent-foreground: #dbe4f0;
+  --sidebar-border: rgba(90, 116, 158, 0.18);
+  --sidebar-ring: rgba(34, 211, 238, 0.55);
+
+  --chart-1: #22d3ee;
+  --chart-2: #a78bfa;
+  --chart-3: #34d399;
+  --chart-4: #fbbf24;
+  --chart-5: #fb7185;
+
+  --cyan-glow: #22d3ee;
+  --violet-glow: #a78bfa;
+  --emerald-glow: #34d399;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "cv02", "cv03", "cv04";
+}
+
+/* Starfield backdrop */
+.cosmic-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 15% -10%, rgba(34, 211, 238, 0.07), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 95% 10%, rgba(167, 139, 250, 0.06), transparent 55%),
+    radial-gradient(ellipse 90% 60% at 50% 115%, rgba(52, 211, 153, 0.04), transparent 60%);
+}
+
+.cosmic-stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(1px 1px at 12% 22%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
+    radial-gradient(1px 1px at 34% 68%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 12%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 71% 42%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 86% 76%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 23% 88%, rgba(255, 255, 255, 0.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 28%, rgba(255, 255, 255, 0.45) 50%, transparent 51%),
+    radial-gradient(1px 1px at 45% 35%, rgba(255, 255, 255, 0.3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 90%, rgba(255, 255, 255, 0.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 8% 55%, rgba(255, 255, 255, 0.4) 50%, transparent 51%);
+  background-size: 640px 640px;
+}
+
+/* Panel styling */
+.panel {
+  background: linear-gradient(180deg, rgba(16, 26, 48, 0.55), rgba(10, 16, 32, 0.85));
+  border: 1px solid rgba(90, 116, 158, 0.22);
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(6px);
+}
+
+.panel-glow-cyan {
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.12), 0 8px 32px -12px rgba(34, 211, 238, 0.18);
+}
+
+.panel-glow-violet {
+  box-shadow: 0 0 0 1px rgba(167, 139, 250, 0.12), 0 8px 32px -12px rgba(167, 139, 250, 0.18);
+}
+
+.panel-glow-emerald {
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.12), 0 8px 32px -12px rgba(52, 211, 153, 0.18);
+}
+
+.text-glow-cyan {
+  text-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+}
+
+.text-glow-violet {
+  text-shadow: 0 0 18px rgba(167, 139, 250, 0.45);
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(90, 116, 158, 0.3);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.4);
+}
+
+/* Data table */
+.cw-table th {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  font-weight: 600;
+  text-align: left;
+  padding: 10px 14px;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border);
+}
+
+.cw-table td {
+  padding: 10px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+  border-bottom: 1px solid rgba(90, 116, 158, 0.1);
+}
+
+.cw-table tbody tr {
+  transition: background 120ms ease;
+}
+
+.cw-table tbody tr:hover {
+  background: rgba(34, 211, 238, 0.05);
+}
+
+.cw-table tbody tr.clickable {
+  cursor: pointer;
+}
+
+/* Numeric font for data values */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Recharts dark theme overrides */
+.recharts-cartesian-grid line {
+  stroke: rgba(90, 116, 158, 0.15);
+}
+
+.recharts-text {
+  fill: #7688a3;
+  font-size: 11px;
+}
+
+.recharts-tooltip-wrapper {
+  outline: none;
+}
+
+/* Subtle pulse for live-ish status dots (decorative only) */
+@keyframes cw-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.cw-pulse {
+  animation: cw-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes cw-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cw-fade-up {
+  animation: cw-fade-up 360ms ease both;
+}
