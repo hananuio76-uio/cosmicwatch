@@ -1,0 +1,7 @@
+# Files not needed in the Vercel deployment (kept out for faster builds).
+cosmicwatch_pipeline/
+tests/
+examples/
+dev.log
+*.log
+README.md
