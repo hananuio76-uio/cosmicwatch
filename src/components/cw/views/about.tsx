@@ -23,7 +23,7 @@ const PIPELINE = [
   { icon: Braces, label: "Batch Extraction", detail: "Paginated requests, 500 records per batch, until all records are collected" },
   { icon: FileJson, label: "Raw JSON", detail: "data/raw/asteroids_raw.json — fields + data + API signature" },
   { icon: Table2, label: "Pandas Transformation", detail: "DataFrame construction, numeric coercion, datetime parsing (transform.py)" },
-  { icon: Sigma, label: "Validation & Cleaning", detail: "Type checks, range rules, duplicate removal, essential-field enforcement" },
+  { icon: Sigma, label: "Validation & Cleaning", detail: "Pandas rule set plus the Pydantic AsteroidRecord schema (validation.py), duplicate removal, essential-field enforcement" },
   { icon: Table2, label: "CSV Export", detail: "data/processed/asteroids_clean.csv — the processed dataset" },
   { icon: Database, label: "SQLite Load", detail: "data/database/cosmicwatch.db → asteroid_approaches table (load.py)" },
   { icon: Database, label: "SQL Analysis", detail: "Aggregations, duplicate checks and verification queries (query_database.py)" },
@@ -58,9 +58,9 @@ export function AboutView() {
               It extracts every recorded close approach between a near-Earth object and Earth within
               0.05 AU for 2024–2025 from the{" "}
               <span className="font-semibold text-slate-100">NASA/JPL Small-Body Database (SBDB)
-              Close-Approach Data API</span>, transforms and validates the records with Pandas,
-              loads them into a SQLite database, analyzes them with SQL, and explores them with
-              Matplotlib and Seaborn.
+              Close-Approach Data API</span>, transforms and validates the records with Pandas and a
+              Pydantic record schema, loads them into a SQLite database, analyzes them with SQL, and
+              explores them with Matplotlib and Seaborn.
             </p>
             <p>
               This dashboard is the presentation layer: it reads the existing{" "}
@@ -153,13 +153,14 @@ export function AboutView() {
           </ul>
         </Panel>
         <Panel
-          title="2 — Transformation & Validation (transform.py)"
+          title="2 — Transformation & Validation (transform.py · validation.py)"
           icon={Sigma}
           accent="emerald"
         >
           <ul className="space-y-2 text-[12.5px] leading-relaxed text-slate-400">
             <li>• Builds a DataFrame and coerces 10 numeric columns; parses <span className="font-mono text-[11.5px] text-slate-300">cd</span> dates; drops exact duplicates.</li>
-            <li>• Runs eight validation rules (designations, date window, positive dist/v_rel, distance-bound ordering, impossible optional values).</li>
+            <li>• Runs eight Pandas validation rules (designations, date window, positive dist/v_rel, distance-bound ordering, impossible optional values).</li>
+            <li>• <span className="font-mono text-[11.5px] text-slate-300">validation.py</span> defines a Pydantic <span className="font-mono text-[11.5px] text-slate-300">AsteroidRecord</span> schema: required vs optional fields, positive-value constraints and a model-level distance-range check.</li>
             <li>• Removes only records invalid in essential fields; nulls impossible optional values instead of deleting history.</li>
           </ul>
         </Panel>
@@ -197,6 +198,7 @@ export function AboutView() {
           {[
             { name: "Python", role: "ETL & EDA pipeline" },
             { name: "Pandas", role: "Transformation" },
+            { name: "Pydantic", role: "Record schema validation" },
             { name: "SQLite", role: "Storage & SQL analysis" },
             { name: "Matplotlib / Seaborn", role: "Static EDA figures" },
             { name: "Next.js + TypeScript", role: "Dashboard application" },

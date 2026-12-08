@@ -83,7 +83,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Telescope,
     title: "Asteroid Explorer",
     description:
-      "Search, filter, sort and inspect all 3,457 close-approach records. Export any filtered selection as CSV.",
+      "Search, filter, sort and inspect every close-approach record in the dataset. Export any filtered selection as CSV.",
   },
   {
     id: "quality",
@@ -234,7 +234,7 @@ function SidebarFooter() {
               <Database className="h-3 w-3 text-slate-600" /> Records
             </span>
             <span className="font-medium text-slate-300 tabular">
-              {meta ? meta.total.toLocaleString("en-US") : "3,457"}
+              {meta ? meta.total.toLocaleString("en-US") : "…"}
             </span>
           </div>
         </div>
@@ -317,7 +317,7 @@ function Header() {
             <span className="h-3 w-px bg-slate-700" />
             <Database className="h-3.5 w-3.5 text-lime-300/80" />
             <span className="text-[11px] font-medium text-slate-400 tabular">
-              {meta ? `${meta.total.toLocaleString("en-US")} records` : "3,457 records"}
+              {meta ? `${meta.total.toLocaleString("en-US")} records` : "… records"}
             </span>
           </div>
 

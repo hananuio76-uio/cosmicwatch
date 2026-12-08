@@ -13,6 +13,8 @@ export interface AsteroidRecord {
   diameter: number | null;
   diameter_sigma: number | null;
   fullname: string;
+  /** Calendar year derived from cd by the Python pipeline */
+  year: number | null;
 }
 
 export interface DatasetMeta {

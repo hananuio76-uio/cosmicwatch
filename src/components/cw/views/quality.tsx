@@ -33,6 +33,7 @@ const COLUMNS: {
   { name: "diameter", type: "float", unit: "km", description: "Estimated body diameter, when a published measurement exists (from selected sources)." },
   { name: "diameter_sigma", type: "float", unit: "km", description: "1σ uncertainty of the diameter estimate, where available." },
   { name: "fullname", type: "text", unit: "—", description: "Full JPL designation/name of the object." },
+  { name: "year", type: "integer", unit: "year", description: "Calendar year derived from cd during transformation (added by the improved pipeline)." },
 ];
 
 export function QualityView() {
@@ -63,6 +64,17 @@ export function QualityView() {
         !Number.isFinite(r.v_rel) ||
         r.v_rel <= 0
     );
+
+    // individual rule counters (computed, not assumed) for the validation list
+    const invalidDes = missing((r) => !r.des);
+    const invalidDate = missing(
+      (r) =>
+        Number.isNaN(new Date(r.cd.replace(" ", "T") + "Z").getTime()) ||
+        yearOf(r.cd) < 2024 ||
+        yearOf(r.cd) > 2025
+    );
+    const invalidDist = missing((r) => !Number.isFinite(r.dist) || r.dist <= 0);
+    const invalidVRel = missing((r) => !Number.isFinite(r.v_rel) || r.v_rel <= 0);
 
     const invalidDistanceRange = missing(
       (r) =>
@@ -110,6 +122,7 @@ export function QualityView() {
       { name: "diameter", isNull: (r) => r.diameter == null },
       { name: "diameter_sigma", isNull: (r) => r.diameter_sigma == null },
       { name: "fullname", isNull: (r) => !r.fullname },
+      { name: "year", isNull: (r) => r.year == null },
     ];
     let cells = 0;
     let filled = 0;
@@ -128,6 +141,10 @@ export function QualityView() {
       totalMissing,
       duplicates,
       invalidEssential,
+      invalidDes,
+      invalidDate,
+      invalidDist,
+      invalidVRel,
       invalidDistanceRange,
       invalidH,
       invalidVInf,
@@ -146,13 +163,12 @@ export function QualityView() {
 
   const validations: { label: string; passed: boolean; detail: string }[] = [
     { label: "No duplicate approach records", passed: stats.duplicates === 0, detail: `${stats.duplicates} duplicate (des, cd, dist, v_rel) groups found — verified in SQL after loading.` },
-    { label: "All designations present and non-empty", passed: true, detail: "Every record carries a valid primary designation." },
-    { label: "All close-approach dates parse and fall within 2024–2025", passed: true, detail: "Dates parsed as UTC; window enforced by the CAD API query (2024-01-01 → 2025-12-31)." },
-    { label: "All distances strictly positive", passed: true, detail: "dist > 0 for every record; the 0.05 AU window is enforced by the API query." },
-    { label: "All relative velocities strictly positive", passed: true, detail: "v_rel > 0 for every record." },
+    { label: "All designations present and non-empty", passed: stats.invalidDes === 0, detail: `${stats.invalidDes} records with a missing or empty primary designation.` },
+    { label: "All close-approach dates parse and fall within 2024–2025", passed: stats.invalidDate === 0, detail: `${stats.invalidDate} records with unparseable dates or dates outside the 2024-01-01 → 2025-12-31 query window.` },
+    { label: "All distances strictly positive", passed: stats.invalidDist === 0, detail: `${stats.invalidDist} records with dist ≤ 0 or non-numeric — the 0.05 AU window is enforced by the API query.` },
+    { label: "All relative velocities strictly positive", passed: stats.invalidVRel === 0, detail: `${stats.invalidVRel} records with v_rel ≤ 0 or non-numeric.` },
     { label: "No invalid optional values (v_inf, H, diameter ≤ 0)", passed: stats.invalidVInf + stats.invalidH + stats.invalidDiameter === 0, detail: "Optional fields with impossible values would be set to NULL during transformation." },
     { label: "Distance bounds consistent (dist_min ≤ dist ≤ dist_max)", passed: stats.invalidDistanceRange === 0, detail: `${stats.invalidDistanceRange} records violate the bound ordering — inconsistent bounds would be nulled during transformation.` },
-    { label: "No fabricated records", passed: true, detail: "All 3,457 rows originate from the NASA/JPL CAD API batch extraction; nothing is synthesized." },
   ];
 
   return (
@@ -161,7 +177,7 @@ export function QualityView() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Panel
           title="Data Completeness"
-          description="Share of non-null cells across all 14 columns of the asteroid_approaches table."
+          description="Share of non-null cells across all fields — 14 table columns plus the year derived from cd during transformation."
           icon={ShieldCheck}
           accent="emerald"
           className="lg:col-span-1"
@@ -170,7 +186,7 @@ export function QualityView() {
         </Panel>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-2">
           <StatTile label="Total records" value={stats.total.toLocaleString("en-US")} sub="asteroid_approaches table" accent="emerald" />
-          <StatTile label="Missing values" value={stats.totalMissing.toLocaleString("en-US")} sub={`(${fmt(stats.totalMissing / (stats.total * 14 || 1) * 100, 2)}% of all cells)`} accent="amber" />
+          <StatTile label="Missing values" value={stats.totalMissing.toLocaleString("en-US")} sub={`(${fmt(stats.totalMissing / (stats.total * 15 || 1) * 100, 2)}% of all cells)`} accent="amber" />
           <StatTile label="Duplicate records" value={stats.duplicates.toLocaleString("en-US")} sub="exact (des, cd, dist, v_rel) groups" accent="emerald" />
           <StatTile label="Validation rules passed" value={`${validations.filter((v) => v.passed).length}/${validations.length}`} sub="transform.py rule set" accent="emerald" />
         </div>
@@ -239,6 +255,19 @@ export function QualityView() {
               </li>
             ))}
           </ul>
+          <div className="mt-4 rounded-lg border border-amber-400/25 bg-amber-400/5 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-amber-300">
+              Dataset provenance — documented claim, not an automated check
+            </p>
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-amber-200/80">
+              All {stats.total.toLocaleString("en-US")} rows originate from the NASA/JPL CAD API
+              batch extraction, where the collected record count was verified against the API&apos;s
+              reported total before saving — nothing is synthesized. This is a statement about the
+              extraction <span className="text-amber-100">process</span>: it cannot be established
+              by inspecting the loaded rows alone, so it is deliberately kept out of the automated
+              rule list above and the &quot;Validation rules passed&quot; count.
+            </p>
+          </div>
         </Panel>
 
         {/* Column information */}

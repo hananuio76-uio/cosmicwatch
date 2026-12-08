@@ -46,6 +46,9 @@ function readCsvFallback(): AsteroidRecord[] {
       diameter: num(get("diameter")),
       diameter_sigma: num(get("diameter_sigma")),
       fullname: get("fullname"),
+      // Prefer an explicit year column if present, otherwise derive it from
+      // cd (same rule as the pipeline's transformation step).
+      year: num(get("year")) ?? num(get("cd").slice(0, 4)),
     } satisfies AsteroidRecord;
   });
 }
@@ -85,6 +88,9 @@ async function readDb(): Promise<DatasetResponse> {
         diameter: r.diameter == null ? null : Number(r.diameter),
         diameter_sigma: r.diameter_sigma == null ? null : Number(r.diameter_sigma),
         fullname: String(r.fullname).trim(),
+        // The SQLite table keeps its original 14-column structure (no year
+        // column); year is derived from cd exactly like the pipeline does.
+        year: num(String(r.cd).slice(0, 4)),
       }));
     } catch (err) {
       console.warn("SQLite load failed, falling back to CSV:", err);
