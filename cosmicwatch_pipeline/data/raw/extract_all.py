@@ -3,10 +3,11 @@ import requests
 import json
 from pathlib import Path
 
-# API endpoint
+
+BASE_DIR = Path(__file__).resolve().parents[2]
+
 url = "https://ssd-api.jpl.nasa.gov/cad.api"
 
-# Request parameters
 params = {
     "date-min": "2024-01-01",
     "date-max": "2025-12-31",
@@ -24,7 +25,6 @@ fields = None
 total_records = None
 signature = None
 
-# Extract data in batches
 while True:
 
     params["limit"] = limit
@@ -35,7 +35,6 @@ while True:
 
     batch_data = response.json()
 
-    # Get total matching records
     if total_records is None:
         total_records = int(batch_data["total"])
         fields = batch_data["fields"]
@@ -60,14 +59,12 @@ while True:
     if len(all_records) >= total_records:
         break
 
-# Verify extraction
 if len(all_records) != total_records:
     raise ValueError(
         f"Extraction incomplete! Expected {total_records}, "
         f"but collected {len(all_records)}."
     )
 
-# Construct complete response
 complete_data = {
     "signature": signature,
     "count": len(all_records),
@@ -75,8 +72,7 @@ complete_data = {
     "data": all_records
 }
 
-# Save JSON
-output_dir = Path("data/raw")
+output_dir = BASE_DIR / "data" / "raw"
 output_dir.mkdir(parents=True, exist_ok=True)
 
 output_file = output_dir / "asteroids_raw.json"
@@ -87,6 +83,6 @@ with open(output_file, "w", encoding="utf-8") as file:
 print("\n========== EXTRACTION SUMMARY ==========")
 print("Expected records:", total_records)
 print("Collected records:", len(all_records))
-print("Records match: True")
+print("Records match:", len(all_records) == total_records)
 print("Saved file:", output_file)
 print("\nExtraction completed successfully!")
