@@ -5,7 +5,10 @@ from pathlib import Path
 import pandas as pd
 from pydantic import ValidationError
 
+from logging_config import get_logger
 from validation import AsteroidRecord
+
+logger = get_logger(__name__)
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -15,7 +18,7 @@ input_file = BASE_DIR / "data" / "raw" / "asteroids_raw.json"
 with open(input_file, "r", encoding="utf-8") as file:
     data = json.load(file)
 
-print("Raw records loaded:", len(data["data"]))
+logger.info("Raw records loaded: %d", len(data["data"]))
 
 df = pd.DataFrame(data["data"], columns=data["fields"])
 
@@ -44,18 +47,18 @@ df["cd"] = pd.to_datetime(
 
 df = df.drop_duplicates().reset_index(drop=True)
 
-print("\nRecords after duplicate removal:", len(df))
+logger.info("Records after duplicate removal: %d", len(df))
 
-print("\nRecords with available diameter:")
-print(
+logger.info("Records with available diameter:")
+logger.info(
     df.loc[
         df["diameter"].notna(),
         ["des", "cd", "diameter", "diameter_sigma", "h"]
-    ]
+    ].to_string()
 )
 
-print("\nDiameter data types:")
-print(df[["diameter", "diameter_sigma"]].dtypes)
+logger.info("Diameter data types:")
+logger.info(df[["diameter", "diameter_sigma"]].dtypes.to_string())
 
 invalid_des = (
     df["des"].isna()
@@ -90,15 +93,15 @@ invalid_diameter = (
     & (df["diameter"] <= 0)
 )
 
-print("\n========== DATA VALIDATION REPORT ==========")
-print("Invalid asteroid designations:", invalid_des.sum())
-print("Invalid dates:", invalid_dates.sum())
-print("Invalid distances:", invalid_dist.sum())
-print("Invalid relative velocities:", invalid_v_rel.sum())
-print("Invalid velocities at infinity:", invalid_v_inf.sum())
-print("Invalid absolute magnitudes:", invalid_h.sum())
-print("Invalid distance ranges:", invalid_distance_range.sum())
-print("Invalid available diameters:", invalid_diameter.sum())
+logger.info("========== DATA VALIDATION REPORT ==========")
+logger.info("Invalid asteroid designations: %d", invalid_des.sum())
+logger.info("Invalid dates: %d", invalid_dates.sum())
+logger.info("Invalid distances: %d", invalid_dist.sum())
+logger.info("Invalid relative velocities: %d", invalid_v_rel.sum())
+logger.info("Invalid velocities at infinity: %d", invalid_v_inf.sum())
+logger.info("Invalid absolute magnitudes: %d", invalid_h.sum())
+logger.info("Invalid distance ranges: %d", invalid_distance_range.sum())
+logger.info("Invalid available diameters: %d", invalid_diameter.sum())
 
 original_records = len(df)
 
@@ -138,10 +141,10 @@ df.loc[
 
 df = df.reset_index(drop=True)
 
-print("\n========== CLEANING SUMMARY ==========")
-print("Original records:", original_records)
-print("Removed invalid essential records:", original_records - len(df))
-print("Remaining records before Pydantic:", len(df))
+logger.info("========== CLEANING SUMMARY ==========")
+logger.info("Original records: %d", original_records)
+logger.info("Removed invalid essential records: %d", original_records - len(df))
+logger.info("Remaining records before Pydantic: %d", len(df))
 
 valid_records = []
 invalid_records = 0
@@ -165,22 +168,22 @@ for record in df.to_dict(orient="records"):
 
 df = pd.DataFrame(valid_records)
 
-print("\n========== PYDANTIC VALIDATION REPORT ==========")
-print("Records checked:", len(valid_records) + invalid_records)
-print("Valid records:", len(valid_records))
-print("Invalid records:", invalid_records)
+logger.info("========== PYDANTIC VALIDATION REPORT ==========")
+logger.info("Records checked: %d", len(valid_records) + invalid_records)
+logger.info("Valid records: %d", len(valid_records))
+logger.info("Invalid records: %d", invalid_records)
 
-print("\n========== CLEANED DATASET INFORMATION ==========")
-df.info()
+logger.info("========== CLEANED DATASET INFORMATION ==========")
+logger.info(df.info().__str__() if hasattr(df.info(), '__str__') else df.info())
 
-print("\nMissing values:")
-print(df.isnull().sum())
+logger.info("Missing values:")
+logger.info(df.isnull().sum().to_string())
 
-print("\nDataset dimensions:")
-print(df.shape)
+logger.info("Dataset dimensions:")
+logger.info("Shape: %s", str(df.shape))
 
-print("\nStatistical summary:")
-print(df.describe())
+logger.info("Statistical summary:")
+logger.info(df.describe().to_string())
 
 output_dir = BASE_DIR / "data" / "processed"
 output_dir.mkdir(parents=True, exist_ok=True)
@@ -189,8 +192,8 @@ output_file = output_dir / "asteroids_clean.csv"
 
 df.to_csv(output_file, index=False)
 
-print("\n========== TRANSFORMATION SUMMARY ==========")
-print("Processed records:", len(df))
-print("Processed columns:", len(df.columns))
-print("Saved file:", output_file)
-print("Transformation completed!")
+logger.info("========== TRANSFORMATION SUMMARY ==========")
+logger.info("Processed records: %d", len(df))
+logger.info("Processed columns: %d", len(df.columns))
+logger.info("Saved file: %s", output_file)
+logger.info("Transformation completed!")

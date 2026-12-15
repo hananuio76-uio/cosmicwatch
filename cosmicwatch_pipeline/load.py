@@ -4,6 +4,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from logging_config import get_logger
+
+logger = get_logger(__name__)
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -16,7 +20,7 @@ df = pd.read_csv(input_file)
 
 df["cd"] = pd.to_datetime(df["cd"], errors="coerce")
 
-print("Records loaded from CSV:", len(df))
+logger.info("Records loaded from CSV: %d", len(df))
 
 db_dir = BASE_DIR / "data" / "database"
 db_dir.mkdir(parents=True, exist_ok=True)
@@ -77,20 +81,20 @@ columns_match = column_names == list(df.columns)
 no_duplicates = duplicate_groups == 0
 no_missing_essential = missing_essential == 0
 
-print("\n----- DATABASE LOADING REPORT -----")
+logger.info("----- DATABASE LOADING REPORT -----")
 
-print("CSV records:", len(df))
-print("Database records:", total_records)
-print("Records match:", records_match)
+logger.info("CSV records: %d", len(df))
+logger.info("Database records: %d", total_records)
+logger.info("Records match: %s", records_match)
 
-print("\nDatabase columns:", len(column_names))
-print(column_names)
-print("Columns match:", columns_match)
+logger.info("Database columns: %d", len(column_names))
+logger.info(column_names)
+logger.info("Columns match: %s", columns_match)
 
-print("\nDuplicate groups:", duplicate_groups)
-print("Missing or invalid essential values:", missing_essential)
+logger.info("Duplicate groups: %d", duplicate_groups)
+logger.info("Missing or invalid essential values: %d", missing_essential)
 
-print("\nDatabase location:", db_path)
+logger.info("Database location: %s", db_path)
 
 if (
     records_match
@@ -99,7 +103,7 @@ if (
     and no_missing_essential
 ):
 
-    print("\nDATABASE LOADING COMPLETED SUCCESSFULLY!")
+    logger.info("DATABASE LOADING COMPLETED SUCCESSFULLY!")
 
 else:
 

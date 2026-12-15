@@ -1,0 +1,1 @@
+"""CosmicWatch data directory."""

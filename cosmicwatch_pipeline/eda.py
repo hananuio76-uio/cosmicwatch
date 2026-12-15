@@ -6,6 +6,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+from logging_config import get_logger
+
+logger = get_logger(__name__)
+
 
 BASE_DIR = Path(__file__).resolve().parent
 
