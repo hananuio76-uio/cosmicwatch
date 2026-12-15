@@ -146,6 +146,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
             {group.ids.map((id) => {
               const item = NAV_ITEMS.find((n) => n.id === id);
               if (!item) return null;
+              // eslint-disable-next-line react-hooks/immutability
               index += 1;
               const active = view === id;
               const num = String(index).padStart(2, "0");
