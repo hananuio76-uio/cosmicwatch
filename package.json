@@ -6,7 +6,7 @@
     "dev": "next dev -p 3000",
     "build": "next build && node scripts/copy-standalone.mjs",
     "start": "node .next/standalone/server.js",
-    "lint": "eslint .",
+    "lint": "eslint . --ignore-pattern .venv --ignore-pattern node_modules --ignore-pattern .next",
     "db:push": "prisma db push --accept-data-loss",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",

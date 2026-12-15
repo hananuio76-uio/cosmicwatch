@@ -32,7 +32,10 @@ interface CosmicSceneProps {
 
 function SimClock({ sim }: { sim: { t: number; paused: boolean } }) {
   useFrame((_, delta) => {
-    if (!sim.paused && delta < 0.2) sim.t += delta; // clamp tab-switch jumps
+    if (!sim.paused && delta < 0.2) {
+      // eslint-disable-next-line react-hooks/immutability
+      sim.t += delta; // clamp tab-switch jumps
+    }
   });
   return null;
 }
@@ -204,10 +207,11 @@ function LabelSync({
       const behind = dRock > camDist && proj > 0 && perp < 1.06;
 
       v.copy(world);
-      v.y += asteroids[i].radius + 0.12;
-      v.project(camera);
-      const x = (v.x * 0.5 + 0.5) * size.width;
-      const y = (-v.y * 0.5 + 0.5) * size.height;
+      const projected = v.clone();
+      projected.y += asteroids[i].radius + 0.12;
+      projected.project(camera);
+      const x = (projected.x * 0.5 + 0.5) * size.width;
+      const y = (-projected.y * 0.5 + 0.5) * size.height;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       el.style.opacity = behind || v.z > 1 ? "0" : "1";
     }

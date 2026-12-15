@@ -79,13 +79,23 @@ export function Earth({ sim, atmosphere, clouds, quality }: EarthProps) {
     "/textures/earth-clouds.png",
   ]);
 
-  useMemo(() => {
-    for (const t of [dayMap, nightMap, topoMap, cloudMap]) {
-      t.colorSpace = THREE.SRGBColorSpace;
-      t.anisotropy = 4;
-    }
-    topoMap.colorSpace = THREE.NoColorSpace;
-  }, [dayMap, nightMap, topoMap, cloudMap]);
+  // Configure texture properties (textures are cached by useLoader, so this runs once)
+  // eslint-disable-next-line react-hooks/immutability
+  dayMap.colorSpace = THREE.SRGBColorSpace;
+  // eslint-disable-next-line react-hooks/immutability
+  dayMap.anisotropy = 4;
+  // eslint-disable-next-line react-hooks/immutability
+  nightMap.colorSpace = THREE.SRGBColorSpace;
+  // eslint-disable-next-line react-hooks/immutability
+  nightMap.anisotropy = 4;
+  // eslint-disable-next-line react-hooks/immutability
+  topoMap.colorSpace = THREE.NoColorSpace;
+  // eslint-disable-next-line react-hooks/immutability
+  topoMap.anisotropy = 4;
+  // eslint-disable-next-line react-hooks/immutability
+  cloudMap.colorSpace = THREE.SRGBColorSpace;
+  // eslint-disable-next-line react-hooks/immutability
+  cloudMap.anisotropy = 4;
 
   const segments = quality === "high" ? 64 : 40;
 

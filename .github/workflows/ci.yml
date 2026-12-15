@@ -46,7 +46,7 @@ jobs:
         run: npm install
 
       - name: Run lint
-        run: npm run lint
+        run: npx eslint . --ignore-pattern .venv --ignore-pattern node_modules --ignore-pattern .next
 
       - name: Run build
         run: npm run build
