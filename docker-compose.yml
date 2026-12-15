@@ -17,9 +17,7 @@ services:
 
   # Run the ETL pipeline to regenerate data
   pipeline:
-    build:
-      context: .
-      target: runner
+    build: .
     environment:
       - NASA_API_DATE_MIN=2024-01-01
       - NASA_API_DATE_MAX=2025-12-31
@@ -29,8 +27,8 @@ services:
       - ./db:/app/db
     command: >
       sh -c "
-        python cosmicwatch_pipeline/data/raw/extract_all.py &&
-        python cosmicwatch_pipeline/transform.py &&
-        python cosmicwatch_pipeline/load.py &&
-        python cosmicwatch_pipeline/eda.py
+        python3 cosmicwatch_pipeline/data/raw/extract_all.py &&
+        python3 cosmicwatch_pipeline/transform.py &&
+        python3 cosmicwatch_pipeline/load.py &&
+        python3 cosmicwatch_pipeline/eda.py
       "
