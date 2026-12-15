@@ -36,6 +36,9 @@ with sqlite3.connect(db_path) as connection:
         index=False
     )
 
+    # Index for date-based dashboard queries
+    connection.execute("CREATE INDEX IF NOT EXISTS idx_asteroid_cd ON asteroid_approaches (cd);")
+
     cursor = connection.cursor()
 
     cursor.execute(
