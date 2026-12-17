@@ -3,6 +3,7 @@
   "version": "0.2.1",
   "private": true,
   "scripts": {
+    "sync:data": "./scripts/sync-data.sh",
     "dev": "next dev -p 3000",
     "build": "next build && node scripts/copy-standalone.mjs",
     "start": "node .next/standalone/server.js",
