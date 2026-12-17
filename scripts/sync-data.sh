@@ -14,5 +14,6 @@ fi
 
 cp "$SOURCE_DIR/cosmicwatch.db" "$TARGET_DIR/"
 cp "cosmicwatch_pipeline/data/processed/asteroids_clean.csv" "$TARGET_DIR/"
+cp "cosmicwatch_pipeline/data/processed/analysis_report.json" "public/data/report.json"
 
 echo "Sync complete."

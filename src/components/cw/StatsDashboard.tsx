@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
 
+// Define the full set of expected keys to avoid runtime errors if data is missing
 interface StatsReport {
   summary: {
     total_records: number;
     mean_dist: number;
     mean_v_rel: number;
   };
+  outliers: {
+    count: number;
+  };
+  yearly: Record<string, number>;
 }
 
 export const StatsDashboard = () => {
