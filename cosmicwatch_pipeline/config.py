@@ -35,7 +35,7 @@ class PipelineConfig:
         self.api_max_retries: int = int(os.getenv("NASA_API_MAX_RETRIES", "3"))
         self.api_retry_backoff: float = float(os.getenv("NASA_API_RETRY_BACKOFF", "2.0"))
 
-        # Paths
+        # Path
         self.base_dir: Path = Path(__file__).resolve().parent
         self.raw_dir: Path = self.base_dir / "data" / "raw"
         self.processed_dir: Path = self.base_dir / "data" / "processed"
