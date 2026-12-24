@@ -1,71 +1,33 @@
-COSMICWATCH - EDA FINDINGS REPORT
-===================================
+CosmicWatch EDA Findings
+=========================
+Total close approaches: 3461
+Approaches per year: 2024: 1662, 2025: 1799
 
-Total records analyzed: 3461
-Database columns: 14
-Analysis columns: 15
-First close approach: 2024-01-01 02:47:00
-Last close approach: 2025-12-30 22:03:00
+Approach distance (AU)
+  Mean:   0.020403
+  Median: 0.017976
+  Std:    0.014406
+  Min:    0.000044 (2025 UC11)
+  Max:    0.049992
 
-MISSING DATA
-------------
-Diameter missing: 3452 (99.74%)
-Diameter sigma missing: 3453 (99.77%)
+Relative velocity (km/s)
+  Mean:   10.692895
+  Median: 9.751700
+  Max:    39.894881 (2024 WS1)
+  Mean by year: 2024: 10.686 km/s, 2025: 10.700 km/s
 
-DISTANCE ANALYSIS
------------------
-Mean distance: 0.020403 AU
-Minimum distance: 0.000044 AU
-Maximum distance: 0.049992 AU
+Relationships and data quality
+  Pearson r (distance vs relative velocity): -0.048558
+  Velocity IQR outliers (1.5 x IQR): 85
+  IQR fences: -2.0096 to 22.5078 km/s
+  Measured diameters: 9
+  Missing diameters (kept as null, not zero): 3452
 
-VELOCITY ANALYSIS
------------------
-Mean relative velocity: 10.692895 km/s
-Maximum relative velocity: 39.894881 km/s
-
-EXTREME APPROACHES
-------------------
-Closest asteroid: 2025 UC11
-Closest approach date: 2025-10-30 12:11:00
-Closest distance: 0.000044 AU
-Velocity at closest approach: 11.364929 km/s
-
-Fastest asteroid: 2024 WS1
-Fastest approach date: 2024-11-20 07:16:00
-Fastest velocity: 39.894881 km/s
-Distance of fastest approach: 0.005682 AU
-
-YEARLY APPROACH COUNTS
-----------------------
-year
-2024    1662
-2025    1799
-
-YEARLY AVERAGES
----------------
-          dist      v_rel
-year                     
-2024  0.020809  10.685666
-2025  0.020029  10.699573
-
-VELOCITY OUTLIERS
------------------
-IQR lower bound: -2.009629
-IQR upper bound: 22.507808
-Number of velocity outliers: 85
-
-CORRELATION ANALYSIS
---------------------
-Distance vs relative velocity: -0.048558
-
-DATA QUALITY
-------------
-Duplicate records: 0
-Invalid designations: 0
-Invalid dates: 0
-Invalid distances: 0
-Invalid relative velocities: 0
-Invalid orbit IDs: 0
-
-Cleaned dataset records: 3461
-Visualizations generated: 7
+Visualizations
+  - distance_distribution.png
+  - velocity_distribution.png
+  - yearly_approaches.png
+  - yearly_velocity.png
+  - distance_vs_velocity.png
+  - correlation_heatmap.png
+  - velocity_boxplot.png

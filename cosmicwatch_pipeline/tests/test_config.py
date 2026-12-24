@@ -43,3 +43,12 @@ def test_config_paths():
     assert isinstance(config.processed_dir, Path)
     assert isinstance(config.database_dir, Path)
     assert isinstance(config.db_path, Path)
+
+
+def test_config_optional_api_key(monkeypatch):
+    """The public API is keyless; NASA_API_KEY is sent only when configured."""
+    monkeypatch.delenv("NASA_API_KEY", raising=False)
+    assert PipelineConfig().api_key is None
+
+    monkeypatch.setenv("NASA_API_KEY", "test-key")
+    assert PipelineConfig().api_key == "test-key"

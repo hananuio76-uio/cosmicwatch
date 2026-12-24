@@ -1,108 +1,90 @@
-
+import datetime as dt
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
-from pydantic import ValidationError
+
+PIPELINE_DIR = Path(__file__).resolve().parents[2]
+if str(PIPELINE_DIR) not in sys.path:
+    sys.path.insert(0, str(PIPELINE_DIR))
+
+from validation import AsteroidRecord  # noqa: E402
+
+DEFAULT_INPUT = Path(__file__).resolve().parent / "asteroids_raw.json"
+NUMERIC_COLUMNS = [
+    "orbit_id",
+    "jd",
+    "dist",
+    "dist_min",
+    "dist_max",
+    "v_rel",
+    "v_inf",
+    "h",
+    "diameter",
+    "diameter_sigma",
+]
 
 
-BASE_DIR = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(BASE_DIR))
+def verify_raw(input_file: Path = DEFAULT_INPUT) -> None:
+    """Validate raw API JSON structure and records, raising on any failure."""
+    with open(input_file, "r", encoding="utf-8") as file:
+        data = json.load(file)
 
-from validation import AsteroidRecord
+    fields = data["fields"]
+    rows = data["data"]
+    record_lengths = {len(row) for row in rows}
 
+    df = pd.DataFrame(rows, columns=fields)
+    df["cd"] = pd.to_datetime(df["cd"], format="%Y-%b-%d %H:%M", errors="coerce")
 
-input_file = BASE_DIR / "data" / "raw" / "asteroids_raw.json"
+    valid_records = 0
+    invalid_records = 0
+    for row in rows:
+        record: dict[str, Any] = dict(zip(fields, row))
+        record = {key: (None if value == "" else value) for key, value in record.items()}
+        try:
+            for column in NUMERIC_COLUMNS:
+                if record.get(column) is not None:
+                    record[column] = float(record[column])
+            if record.get("orbit_id") is not None:
+                record["orbit_id"] = int(record["orbit_id"])
+            record["cd"] = dt.datetime.strptime(record["cd"], "%Y-%b-%d %H:%M")
+            AsteroidRecord.model_validate(record)
+            valid_records += 1
+        except (ValueError, TypeError, KeyError):
+            invalid_records += 1
 
-with open(input_file, "r", encoding="utf-8") as file:
-    data = json.load(file)
+    print("========== RAW DATA VERIFICATION ==========")
+    print("Total records:", len(rows))
+    print("API count:", data.get("count"))
+    print("Number of fields:", len(fields))
+    print("Field names:", fields)
+    print("Record lengths:", record_lengths)
+    print("First approach:", df["cd"].min())
+    print("Last approach:", df["cd"].max())
+    print("Duplicate rows:", int(df.duplicated().sum()))
+    print("========== PYDANTIC VALIDATION ==========")
+    print("Records checked:", valid_records + invalid_records)
+    print("Valid records:", valid_records)
+    print("Invalid records:", invalid_records)
 
-print("========== RAW DATA VERIFICATION ==========")
-
-print("Total records:", len(data["data"]))
-print("API count:", data["count"])
-
-print("\nNumber of fields:", len(data["fields"]))
-print("Field names:", data["fields"])
-
-record_lengths = set(len(row) for row in data["data"])
-
-print("\nRecord lengths:", record_lengths)
-
-df = pd.DataFrame(data["data"], columns=data["fields"])
-
-df["cd"] = pd.to_datetime(
-    df["cd"],
-    format="%Y-%b-%d %H:%M",
-    errors="coerce"
-)
-
-print("\nFirst approach:", df["cd"].min())
-print("Last approach:", df["cd"].max())
-
-print("\nDuplicate rows:", df.duplicated().sum())
-
-print("\n========== PYDANTIC VALIDATION ==========")
-
-valid_records = 0
-invalid_records = 0
-
-for record in data["data"]:
-
-    record_dict = dict(zip(data["fields"], record))
-
-    for key, value in record_dict.items():
-
-        if value == "":
-            record_dict[key] = None
-
-    try:
-        record_dict["jd"] = float(record_dict["jd"])
-
-        for column in [
-            "orbit_id",
-            "dist",
-            "dist_min",
-            "dist_max",
-            "v_rel",
-            "v_inf",
-            "h",
-            "diameter",
-            "diameter_sigma"
-        ]:
-            if record_dict.get(column) is not None:
-                record_dict[column] = float(record_dict[column])
-
-        record_dict["cd"] = pd.to_datetime(
-            record_dict["cd"],
-            format="%Y-%b-%d %H:%M",
-            errors="raise"
-        ).to_pydatetime()
-
-        AsteroidRecord.model_validate(record_dict)
-        valid_records += 1
-
-    except (ValidationError, ValueError, TypeError, KeyError):
-        invalid_records += 1
-
-print("Records checked:", valid_records + invalid_records)
-print("Valid records:", valid_records)
-print("Invalid records:", invalid_records)
-
-print("\n========== FINAL VERIFICATION ==========")
-
-if (
-    len(data["data"]) == data["count"]
-    and len(record_lengths) == 1
-    and next(iter(record_lengths)) == len(data["fields"])
-    and df["cd"].notna().all()
-    and df.duplicated().sum() == 0
-    and invalid_records == 0
-):
+    passed = (
+        len(rows) == data.get("count")
+        and record_lengths == {len(fields)}
+        and df["cd"].notna().all()
+        and df.duplicated().sum() == 0
+        and invalid_records == 0
+    )
+    if not passed:
+        raise ValueError("Raw data verification failed")
     print("All verification checks passed!")
 
-else:
-    print("Some verification checks failed. Review the results above.")
 
-print("\nVerification complete!")
+def main() -> None:
+    verify_raw()
+
+
+if __name__ == "__main__":
+    main()
