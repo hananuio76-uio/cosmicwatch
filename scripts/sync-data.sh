@@ -1,19 +1,28 @@
-#!/bin/bash
-# Sync pipeline outputs to web application
-set -e
+#!/usr/bin/env bash
+# Sync pipeline outputs to the web application.
+set -euo pipefail
 
-SOURCE_DIR="cosmicwatch_pipeline/data/database"
-TARGET_DIR="db"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
 
-echo "Syncing data from $SOURCE_DIR to $TARGET_DIR..."
+sync_file() {
+  local source="$1"
+  local target="$2"
+  if [ ! -f "$source" ]; then
+    echo "Error: required pipeline output not found: $source" >&2
+    echo "Run the ETL/EDA pipeline before syncing." >&2
+    exit 1
+  fi
+  mkdir -p "$(dirname "$target")"
+  cp "$source" "$target"
+  cmp -s "$source" "$target" || {
+    echo "Error: sync verification failed for $target" >&2
+    exit 1
+  }
+}
 
-if [ ! -f "$SOURCE_DIR/cosmicwatch.db" ]; then
-  echo "Error: Database not found in pipeline! Run python load.py first."
-  exit 1
-fi
-
-cp "$SOURCE_DIR/cosmicwatch.db" "$TARGET_DIR/"
-cp "cosmicwatch_pipeline/data/processed/asteroids_clean.csv" "$TARGET_DIR/"
-cp "cosmicwatch_pipeline/data/processed/analysis_report.json" "public/data/report.json"
-
-echo "Sync complete."
+echo "Syncing pipeline outputs into the dashboard..."
+sync_file "cosmicwatch_pipeline/data/database/cosmicwatch.db" "db/cosmicwatch.db"
+sync_file "cosmicwatch_pipeline/data/processed/asteroids_clean.csv" "db/asteroids_clean.csv"
+sync_file "cosmicwatch_pipeline/data/processed/analysis_report.json" "public/data/report.json"
+echo "Sync complete and verified."
