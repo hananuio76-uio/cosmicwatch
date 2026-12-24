@@ -8,7 +8,7 @@ on:
 
 jobs:
   # ---------------------------------------------------------------
-  # Python pipeline: lint + tests
+  # Python pipeline: tests + raw data contract verification
   # ---------------------------------------------------------------
   python:
     runs-on: ubuntu-latest
@@ -22,14 +22,19 @@ jobs:
 
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install -r cosmicwatch_pipeline/requirements.txt
 
       - name: Run pytest
         run: |
-          python -m pytest cosmicwatch_pipeline/tests/ -v
+          python -m pytest cosmicwatch_pipeline/tests/ -q
+
+      - name: Verify raw API dataset contract
+        run: |
+          python cosmicwatch_pipeline/data/raw/verify_data.py
 
   # ---------------------------------------------------------------
-  # Next.js dashboard: lint + build
+  # Next.js dashboard: lint + typecheck + build
   # ---------------------------------------------------------------
   dashboard:
     runs-on: ubuntu-latest
@@ -46,7 +51,15 @@ jobs:
         run: npm ci
 
       - name: Run lint
-        run: npx eslint . --ignore-pattern .venv --ignore-pattern node_modules --ignore-pattern .next
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Sync data and verify artifacts
+        run: |
+          npm run sync:data
+          git diff --exit-code -- db public/data/report.json
 
       - name: Run build
         run: npm run build

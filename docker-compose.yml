@@ -19,6 +19,7 @@ services:
   pipeline:
     build: .
     environment:
+      - NASA_API_KEY=${NASA_API_KEY:-}
       - NASA_API_DATE_MIN=2024-01-01
       - NASA_API_DATE_MAX=2025-12-31
       - NASA_API_LIMIT=1000
