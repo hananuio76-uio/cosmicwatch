@@ -10,44 +10,54 @@ function num(v: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+function text(v: unknown): string {
+  return v == null ? "" : String(v).trim();
+}
+
 /** Fallback: parse data/processed CSV when the SQLite file is unavailable. */
 function readCsvFallback(): AsteroidRecord[] {
   const csvPath = path.join(process.cwd(), "db", "asteroids_clean.csv");
-  const text = fs.readFileSync(csvPath, "utf-8");
-  const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+  const csvText = fs.readFileSync(csvPath, "utf-8");
+  const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
   const headers = lines[0].split(",");
   const idx = (name: string) => headers.indexOf(name);
   return lines.slice(1).map((line) => {
-    // fields contain no embedded commas except quoted fullname
     const cols: string[] = [];
     let cur = "";
     let inQuotes = false;
-    for (const ch of line) {
-      if (ch === '"') inQuotes = !inQuotes;
-      else if (ch === "," && !inQuotes) {
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === "," && !inQuotes) {
         cols.push(cur);
         cur = "";
-      } else cur += ch;
+      } else {
+        cur += ch;
+      }
     }
     cols.push(cur);
     const get = (name: string) => cols[idx(name)]?.trim() ?? "";
     return {
-      des: get("des"),
+      des: text(get("des")),
       orbit_id: Number(get("orbit_id")) || 0,
       jd: Number(get("jd")) || 0,
-      cd: get("cd"),
+      cd: text(get("cd")),
       dist: Number(get("dist")) || 0,
       dist_min: num(get("dist_min")),
       dist_max: num(get("dist_max")),
       v_rel: Number(get("v_rel")) || 0,
       v_inf: num(get("v_inf")),
-      t_sigma_f: get("t_sigma_f") || null,
+      t_sigma_f: text(get("t_sigma_f")) || null,
       h: num(get("h")),
       diameter: num(get("diameter")),
       diameter_sigma: num(get("diameter_sigma")),
-      fullname: get("fullname"),
-      // Prefer an explicit year column if present, otherwise derive it from
-      // cd (same rule as the pipeline's transformation step).
+      fullname: text(get("fullname")),
       year: num(get("year")) ?? num(get("cd").slice(0, 4)),
     } satisfies AsteroidRecord;
   });
@@ -63,34 +73,38 @@ async function readDb(): Promise<DatasetResponse> {
       // is unavailable (e.g. on serverless build environments).
       const Database = (await import("better-sqlite3")).default;
       const db = new Database(dbPath, { readonly: true });
-      const rows = db
-        .prepare(
-          `SELECT des, orbit_id, jd, cd, dist, dist_min, dist_max,
-                  v_rel, v_inf, t_sigma_f, h, diameter, diameter_sigma, fullname
-           FROM asteroid_approaches
-           ORDER BY cd ASC`
-        )
-        .all() as Record<string, unknown>[];
-      db.close();
+      let rows: Record<string, unknown>[];
+      try {
+        rows = db
+          .prepare(
+            `SELECT des, orbit_id, jd, cd, dist, dist_min, dist_max,
+                    v_rel, v_inf, t_sigma_f, h, diameter, diameter_sigma, fullname
+             FROM asteroid_approaches
+             ORDER BY cd ASC`
+          )
+          .all() as Record<string, unknown>[];
+      } finally {
+        db.close();
+      }
 
       records = rows.map((r) => ({
-        des: String(r.des).trim(),
+        des: text(r.des),
         orbit_id: Number(r.orbit_id),
         jd: Number(r.jd),
-        cd: String(r.cd),
+        cd: text(r.cd),
         dist: Number(r.dist),
         dist_min: r.dist_min == null ? null : Number(r.dist_min),
         dist_max: r.dist_max == null ? null : Number(r.dist_max),
         v_rel: Number(r.v_rel),
         v_inf: r.v_inf == null ? null : Number(r.v_inf),
-        t_sigma_f: r.t_sigma_f == null ? null : String(r.t_sigma_f),
+        t_sigma_f: r.t_sigma_f == null ? null : text(r.t_sigma_f),
         h: r.h == null ? null : Number(r.h),
         diameter: r.diameter == null ? null : Number(r.diameter),
         diameter_sigma: r.diameter_sigma == null ? null : Number(r.diameter_sigma),
-        fullname: String(r.fullname).trim(),
+        fullname: text(r.fullname),
         // The SQLite table keeps its original 14-column structure (no year
         // column); year is derived from cd exactly like the pipeline does.
-        year: num(String(r.cd).slice(0, 4)),
+        year: num(text(r.cd).slice(0, 4)),
       }));
     } catch (err) {
       console.warn("SQLite load failed, falling back to CSV:", err);

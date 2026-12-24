@@ -112,7 +112,7 @@ export function CosmicWatchProvider({
   const searchAndGo = useCallback((q: string) => {
     setExplorerState((prev) => ({ ...prev, query: q, page: 1 }));
     setView("explorer");
-  }, []);
+  }, [setView]);
 
   const value = useMemo(
     () => ({

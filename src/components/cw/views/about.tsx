@@ -20,13 +20,13 @@ import { fmt, fmtDate } from "@/lib/cw/stats";
 
 const PIPELINE = [
   { icon: Satellite, label: "NASA/JPL CAD API", detail: "ssd-api.jpl.nasa.gov/cad.api · query window 2024-01-01 → 2025-12-31, body = Earth" },
-  { icon: Braces, label: "Batch Extraction", detail: "Paginated requests, 500 records per batch, until all records are collected" },
+  { icon: Braces, label: "Batch Extraction", detail: "Paginated requests until all records are collected (extract_all.py)" },
   { icon: FileJson, label: "Raw JSON", detail: "data/raw/asteroids_raw.json — fields + data + API signature" },
   { icon: Table2, label: "Pandas Transformation", detail: "DataFrame construction, numeric coercion, datetime parsing (transform.py)" },
   { icon: Sigma, label: "Validation & Cleaning", detail: "Pandas rule set plus the Pydantic AsteroidRecord schema (validation.py), duplicate removal, essential-field enforcement" },
   { icon: Table2, label: "CSV Export", detail: "data/processed/asteroids_clean.csv — the processed dataset" },
   { icon: Database, label: "SQLite Load", detail: "data/database/cosmicwatch.db → asteroid_approaches table (load.py)" },
-  { icon: Database, label: "SQL Analysis", detail: "Aggregations, duplicate checks and verification queries (query_database.py)" },
+  { icon: Database, label: "Load Verification", detail: "Row counts, duplicates, essential-value and index checks (load.py)" },
   { icon: LineChart, label: "EDA & Visualization", detail: "Pandas, Matplotlib & Seaborn exploration (eda.py)" },
   { icon: MonitorDot, label: "CosmicWatch Dashboard", detail: "This application — reads the SQLite database directly" },
 ];
@@ -63,9 +63,9 @@ export function AboutView() {
               explores them with Matplotlib and Seaborn.
             </p>
             <p>
-              This dashboard is the presentation layer: it reads the existing{" "}
+              This dashboard is the presentation layer: it reads the synced{" "}
               <span className="font-mono text-[12px] text-lime-300">asteroid_approaches</span>{" "}
-              SQLite table directly — no ETL code was modified — and turns{" "}
+              SQLite table directly and turns{" "}
               <span className="font-semibold tabular">
                 {(meta?.total ?? records.length).toLocaleString("en-US")}
               </span>{" "}
@@ -142,13 +142,13 @@ export function AboutView() {
       {/* Stage details */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel
-          title="1 — Extraction (extract.py · extract_all.py)"
+          title="1 — Extraction (extract_all.py)"
           icon={Satellite}
           accent="emerald"
         >
           <ul className="space-y-2 text-[12.5px] leading-relaxed text-slate-400">
             <li>• Sends GET requests to the CAD API with <span className="font-mono text-[11.5px] text-slate-300">date-min, date-max, body=Earth, diameter=true, fullname=true, sort=date</span>.</li>
-            <li>• Reads <span className="font-mono text-[11.5px] text-slate-300">total</span> from the first response and pages through with <span className="font-mono text-[11.5px] text-slate-300">limit-from</span> offsets, 500 records per batch.</li>
+            <li>• Reads <span className="font-mono text-[11.5px] text-slate-300">total</span> from the first response and pages through with <span className="font-mono text-[11.5px] text-slate-300">limit-from</span> offsets using the configured batch limit (default 1,000 records).</li>
             <li>• Validates that collected count equals the API total before saving <span className="font-mono text-[11.5px] text-slate-300">asteroids_raw.json</span>.</li>
           </ul>
         </Panel>
@@ -165,7 +165,7 @@ export function AboutView() {
           </ul>
         </Panel>
         <Panel
-          title="3 — Loading & SQL Analysis (load.py · query_database.py)"
+          title="3 — Loading & Verification (load.py)"
           icon={Database}
           accent="emerald"
         >
@@ -211,7 +211,7 @@ export function AboutView() {
           ))}
         </div>
         <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
-          The dashboard backend opens <span className="font-mono text-slate-400">data/database/cosmicwatch.db</span>{" "}
+          The dashboard backend opens <span className="font-mono text-slate-400">db/cosmicwatch.db</span>{" "}
           read-only and serves the records to the browser; every KPI, chart and statistic on this
           site is computed from those actual records at runtime — nothing is hardcoded. If the
           processed CSV (<span className="font-mono text-slate-400">asteroids_clean.csv</span>) is present, it serves
