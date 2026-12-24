@@ -9,25 +9,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Structured logging for Python pipeline (`logging_config.py`) replacing `print()` calls
-- Configuration management via environment variables (`config.py`)
+- Configuration management via environment variables (`config.py`), loading `.env` from the repository root and supporting an optional `NASA_API_KEY`
 - Retry logic with exponential backoff for API calls (`retry.py`)
 - Pagination support in `extract_all.py` using `limit-from` parameter
-- Pytest unit tests for validation, config, and retry modules
-- `loading.tsx` and `error.tsx` Next.js special files
-- Pagination on `/api/data` endpoint (`page`, `pageSize` query params)
-- Prisma schema updated with `AsteroidApproach` model (replaced boilerplate User/Post)
-- `.gitignore`, `LICENSE`, `.env.example`, `CONTRIBUTING.md`
-- `.vscode/extensions.json` with recommended extensions
-- `Dockerfile` and `docker-compose.yml`
-- GitHub Actions CI/CD pipeline
-- `__init__.py` files making the Python pipeline a proper package
+- Pytest coverage for config, retry, validation, transform, load, EDA statistics/plots, and extraction pagination (29 tests)
+- `.loading.tsx` / `error.tsx` Next.js special files
+- Static `/api/data` endpoint returning the full dataset for dashboard fallback loads
+- Restored Matplotlib/Seaborn EDA plots and regenerated `eda_findings.txt`
+- Verified data sync (`scripts/sync-data.sh`) and `.dockerignore`
 
 ### Fixed
-- `verify_data.py` import path now correctly resolves `validation.py`
+- `extract_all.py` now runs directly from the repository root (`ModuleNotFoundError: config` fixed)
+- `transform.py` no longer executes on import, logs `df.info()` correctly, and strips whitespace from designation/full name fields
+- Pydantic validation now rejects non-positive optional measurements, non-finite floats, and extra fields
+- `load.py` verifies the SQLite `idx_asteroid_cd` index and works as an importable module
+- Dashboard fallback `/api/data` returns the full dataset instead of only the first 100 records
+- Dashboard CSV/SQLite loader handles null strings and quoted CSV values safely
+- Removed stale template artifacts (`db/custom.db`, Prisma files, unused scripts/UI components) and unused dependencies
 
 ### Changed
-- `transform.py`, `load.py`, `eda.py`: replaced `print()` with structured logging
-- `extract.py`, `extract_all.py`: use config + retry + pagination
+- `transform.py`, `load.py`, `eda.py`: modular functions plus `main()` entrypoints, structured logging
+- `stats_engine.py`: typed, JSON-native summary statistics, IQR outliers, and yearly aggregates
+- Dashboard package uses npm (`package-lock.json`) consistently and runs `tsc --noEmit` in CI
+- Docker build uses `node:24-slim` with npm and a shared glibc base for native SQLite bindings
+- Refreshed README, TODO, IMPROVEMENTS, CONTRIBUTING, and pipeline output artifacts
+
+### Removed
+- Duplicate legacy scripts (`extract.py`, `check_total.py`, `transform_utils.py`, `query_database.py`), duplicate CSV, old raw plot folder, `StatsDashboard.tsx`, Prisma schema/client, root template tests, `tsconfig.tsbuildinfo`, `bun.lock`, `.eslintignore`
 
 ## [0.2.1] - 2026-12-15
 
