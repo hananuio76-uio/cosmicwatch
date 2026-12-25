@@ -133,11 +133,22 @@ def validate_data(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
             key: (None if pd.isna(value) else value)
             for key, value in record.items()
         }
-        try:
-            asteroid = AsteroidRecord.model_validate(cleaned_record)
-            valid_records.append(asteroid.model_dump())
-        except ValidationError:
-            invalid_records += 1
+    try:
+        asteroid = AsteroidRecord.model_validate(cleaned_record)
+        valid_records.append(asteroid.model_dump())
+
+    except ValidationError as exc:
+        invalid_records += 1
+
+        logger.warning(
+            "Rejected asteroid record: %s",
+            cleaned_record
+        )
+
+        logger.warning(
+            "Validation errors: %s",
+            exc.errors()
+        )
 
     validated = pd.DataFrame(
         valid_records,
