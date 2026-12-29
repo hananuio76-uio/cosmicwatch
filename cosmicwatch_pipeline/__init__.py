@@ -1,3 +1,4 @@
+#Docstring
 """CosmicWatch Python ETL/EDA Pipeline.
 
 Package for extracting, transforming, validating, loading and analysing
