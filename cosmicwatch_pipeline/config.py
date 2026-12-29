@@ -1,3 +1,4 @@
+#Docstring to represent purpose
 """Configuration management for the CosmicWatch pipeline.
 
 All mutable parameters are read from environment variables with sensible
